@@ -1,6 +1,22 @@
 {
     "projects": [
       {
+        "id": 6,
+        "projectTitle": "SmartClips",
+        "projectTechniques": ["Flutter", "Dart"],
+        "projectImage": "/smartclips-mockup.jpg",
+        "slug": "/projects/smartclips",
+        "pagename": "smartclips",
+        "projectDetailTitle": "SmartClips for home",
+        "projectDetailTitleType": "app",
+        "projectDetailImg1": "/projects/smartclips-gallery-img1.jpg",
+        "projectDetailImg2": "/projects/smartclips-gallery-img2.jpg",
+        "projectDetailImg3": "/projects/smartclips-gallery-img3.jpg",
+        "projectDetailText": "For my graduation internship, I developed a home training feature for the SmartClips app. SmartClips are Bluetooth-connected devices with LEDs and sensors that allow users to perform exercises while tracking metrics such as reaction time, accuracy and consistency. The goal was to create an accessible and user-friendly experience where physiotherapy clients could easily follow personalized training schedules, track their progress and stay motivated through gamification. Special attention was given to accessibility for people with Parkinson's. I conducted interviews with physiotherapists, tested prototypes with clients with Parkinson's, designed the interface in Figma and developed the new UI using Flutter.",
+        "gitLink": null,
+        "websiteLink": null
+      },
+      {
         "id": 1,
         "projectTitle": "Guitarworks",
         "projectTechniques": ["Vue", "JavaScript"],
