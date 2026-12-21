@@ -14,30 +14,16 @@ import { ref, onMounted } from 'vue';
 import gsap from 'gsap';
 import ScrollTrigger from 'gsap/ScrollTrigger';
 import ProjectCard from '../ProjectCard.vue';
+import projectsData from '@/data/projects.json';
 
 gsap.registerPlugin(ScrollTrigger);
 
 const projects = ref(null)
 const sectionTitle = ref(null)
-const projectList = ref([])
-
-const initProjects = async () => {
-    try {
-        const response = await fetch('/projects.json');
-        if (!response.ok) {
-            throw new Error(`HTTP error! status: ${response.status}`);
-        }
-        const data = await response.json();
-
-        projectList.value = data.projects;
-    } catch (error) {
-        console.error('Error fetching project cards:', error);
-    }
-}
+// Imported at build time so the cards are part of the pre-rendered HTML
+const projectList = projectsData.projects
 
 onMounted(() => {
-    initProjects()
-
     // Title animation
     gsap.fromTo(sectionTitle.value, {
         opacity: 0

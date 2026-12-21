@@ -56,7 +56,8 @@
     <CustomCursor></CustomCursor>
 </template>
 <script setup>
-import { onMounted, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
+import { useHead } from '@unhead/vue';
 import { useRoute } from 'vue-router';
 import gsap from 'gsap';
 import ScrollTrigger from 'gsap/ScrollTrigger';
@@ -64,6 +65,7 @@ import NavBar from '@/components/NavBar.vue';
 import LinkItem from '@/components/LinkItem.vue';
 import ContactSection from '@/components/sections/ContactSection.vue';
 import CustomCursor from '@/components/CustomCursor.vue';
+import projectsData from '@/data/projects.json';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -78,52 +80,57 @@ const img2 = ref(null);
 const img3 = ref(null);
 const isHovered = ref(false);
 
-// Data refs
-const pageName = ref("");
-const projectDetailTitle = ref("");
-const projectDetailTitleType = ref("");
-const projectDetailIntroImg = ref("");
-const projectTechniques = ref("");
-const projectDetailText = ref("");
-const gitLink = ref("");
-const websiteLink = ref("");
-const projectDetailImg1 = ref("");
-const projectDetailImg2 = ref("");
-const projectDetailImg3 = ref("");
+// Project data, looked up synchronously from the route so it is
+// included in the pre-rendered HTML (and updates when the slug changes)
+const project = computed(() =>
+    projectsData.projects.find((p) => p.pagename === route.params.project) ?? {}
+);
+const projectDetailTitle = computed(() => project.value.projectDetailTitle);
+const projectDetailTitleType = computed(() => project.value.projectDetailTitleType);
+const projectDetailIntroImg = computed(() => project.value.projectImage);
+const projectTechniques = computed(() => project.value.projectTechniques ?? []);
+const projectDetailText = computed(() => project.value.projectDetailText);
+const gitLink = computed(() => project.value.gitLink);
+const websiteLink = computed(() => project.value.websiteLink);
+const projectDetailImg1 = computed(() => project.value.projectDetailImg1);
+const projectDetailImg2 = computed(() => project.value.projectDetailImg2);
+const projectDetailImg3 = computed(() => project.value.projectDetailImg3);
+
+// Per-page head tags, so each pre-rendered project page has its own
+// title, description and canonical URL instead of the homepage's
+const siteUrl = 'https://irisroemermann.nl';
+const pageTitle = computed(() =>
+    `${project.value.projectDetailTitle ?? 'Project'} ${project.value.projectDetailTitleType ?? ''}`.trim()
+    + ' - Iris Roemermann'
+);
+const pageDescription = computed(() => {
+    const text = project.value.projectDetailText ?? '';
+    return text.length > 160 ? text.slice(0, text.lastIndexOf(' ', 157)) + '...' : text;
+});
+const pageUrl = computed(() => `${siteUrl}${project.value.slug ?? ''}`);
+const pageImage = computed(() =>
+    project.value.projectImage ? `${siteUrl}${project.value.projectImage}` : `${siteUrl}/og-image.jpg`
+);
+
+useHead({
+    title: pageTitle,
+    meta: [
+        { name: 'description', content: pageDescription },
+        { property: 'og:type', content: 'article' },
+        { property: 'og:url', content: pageUrl },
+        { property: 'og:title', content: pageTitle },
+        { property: 'og:description', content: pageDescription },
+        { property: 'og:image', content: pageImage },
+        // Project mockups are 800x600 (the homepage og-image is 1200x630)
+        { property: 'og:image:width', content: '800' },
+        { property: 'og:image:height', content: '600' },
+        { property: 'og:image:alt', content: projectDetailTitle },
+    ],
+    link: [{ rel: 'canonical', href: pageUrl }],
+});
 
 // Media query with GSAP
 let mm = gsap.matchMedia(), breakPoint = 1025;
-
-const getData = async (pageName) => {
-    // Import the JSON data
-    const response = await fetch('/projects.json');
-
-    // Set JSON data in an array
-    const JsonFile = await response.json();
-    const myArray = JsonFile.projects;
-
-    // Find the correct object in the array
-    for (let i = 0; i < myArray.length; i++) {
-        if (myArray[i].pagename === pageName) {
-            projectDetailTitle.value = myArray[i].projectDetailTitle;
-            projectDetailTitleType.value = myArray[i].projectDetailTitleType;
-            projectDetailIntroImg.value = myArray[i].projectImage;
-            projectDetailImg1.value = myArray[i].projectDetailImg1;
-            projectDetailImg2.value = myArray[i].projectDetailImg2;
-            projectDetailImg3.value = myArray[i].projectDetailImg3;
-            projectTechniques.value = myArray[i].projectTechniques;
-            gitLink.value = myArray[i].gitLink;
-            websiteLink.value = myArray[i].websiteLink;
-            projectDetailText.value = myArray[i].projectDetailText;
-            break;
-        }
-    }
-};
-
-const checkSlug = () => {
-    pageName.value = route.params.project;
-    getData(pageName.value);
-};
 
 const contactButterflyElement = ref(null);
 
@@ -196,8 +203,6 @@ const hideText = () => {
 };
 
 onMounted(() => {
-    checkSlug();
-
     // Header title animation
     gsap.from(".detail-section-header-title", {
         opacity: 0,

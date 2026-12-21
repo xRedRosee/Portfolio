@@ -1,11 +1,12 @@
 import './assets/main.css'
 
-import { createApp } from 'vue'
+import { ViteSSG } from 'vite-ssg'
 import App from './App.vue'
-import router from './router'
+import { routes } from './router'
 
-const app = createApp(App)
-
-app.use(router)
-
-app.mount('#app')
+// vite-ssg pre-renders every route to static HTML at build time,
+// then hydrates it in the browser like a normal Vue app.
+export const createApp = ViteSSG(App, {
+  routes,
+  base: import.meta.env.BASE_URL,
+})
